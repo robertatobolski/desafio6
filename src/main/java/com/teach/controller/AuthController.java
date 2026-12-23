@@ -1,6 +1,8 @@
 package com.teach.controller;
 
+import com.teach.dto.req.LoginReqDTO;
 import com.teach.dto.req.RegisterReqDTO;
+import com.teach.dto.res.LoginResDTO;
 import com.teach.service.AuthService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -23,5 +25,12 @@ public class AuthController {
         return ResponseEntity
                 .status(HttpStatus.CREATED)
                 .body("User created successfully!");
+    }
+
+    @PostMapping("/login")
+    public ResponseEntity<LoginResDTO> login(@RequestBody LoginReqDTO data) {
+        LoginResDTO response = authService.login(data);
+
+        return ResponseEntity.ok(response);
     }
 }
