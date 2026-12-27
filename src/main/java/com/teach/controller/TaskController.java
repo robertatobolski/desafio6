@@ -52,4 +52,10 @@ public class TaskController {
         taskService.update(id, data);
         return ResponseEntity.ok("Task updated successfully!");
     }
+
+    @GetMapping("/{id}")
+    public ResponseEntity<TaskResDTO> findById(@PathVariable Long id) {
+        TaskResDTO task = taskService.findById(id);
+        return ResponseEntity.ok(task);
+    }
 }
