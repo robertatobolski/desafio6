@@ -5,6 +5,7 @@ import com.teach.dto.req.TaskPatchReqDTO;
 import com.teach.dto.req.TaskReqDTO;
 import com.teach.dto.res.TaskResDTO;
 import com.teach.service.TaskService;
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,6 +15,7 @@ import java.util.List;
 
 @RestController
 @RequestMapping("/tasks")
+@SecurityRequirement(name = "bearerAuth")
 public class TaskController {
 
     private final TaskService taskService;
