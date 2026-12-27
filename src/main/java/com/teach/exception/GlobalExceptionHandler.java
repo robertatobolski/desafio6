@@ -1,3 +1,4 @@
+
 package com.teach.exception;
 
 import org.springframework.http.HttpStatus;
@@ -38,19 +39,48 @@ public class GlobalExceptionHandler {
                 .distinct()
                 .collect(Collectors.joining(", "));
 
-        return ResponseEntity.badRequest()
+        return ResponseEntity
+                .badRequest()
                 .body(new ExceptionDTO(message, LocalDateTime.now()));
     }
 
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<ExceptionDTO> handleException(Exception exception) {
+    @ExceptionHandler(TaskNotFoundException.class)
+    public ResponseEntity<ExceptionDTO> handleTaskNotFoundException(
+            TaskNotFoundException exception
+    ) {
         ExceptionDTO exceptionDTO = new ExceptionDTO(
                 exception.getMessage(),
                 LocalDateTime.now()
         );
 
         return ResponseEntity
+                .status(HttpStatus.NOT_FOUND)
+                .body(exceptionDTO);
+    }
+
+    @ExceptionHandler(Exception.class)
+    public ResponseEntity<ExceptionDTO> handleException(Exception exception) {
+        ExceptionDTO exceptionDTO = new ExceptionDTO(
+                "Internal server error",
+                LocalDateTime.now()
+        );
+
+        return ResponseEntity
                 .status(HttpStatus.INTERNAL_SERVER_ERROR)
+                .body(exceptionDTO);
+    }
+
+    @ExceptionHandler(UsernameAlreadyExistsException.class)
+    public ResponseEntity<ExceptionDTO> handleUsernameAlreadyExistsException(
+            UsernameAlreadyExistsException exception
+    ) {
+        ExceptionDTO exceptionDTO = new ExceptionDTO(
+                exception.getMessage(),
+                LocalDateTime.now()
+        );
+
+        return ResponseEntity
+                .status(HttpStatus.CONFLICT)
                 .body(exceptionDTO);
     }
 }

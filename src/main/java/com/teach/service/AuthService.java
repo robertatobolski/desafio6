@@ -2,13 +2,14 @@ package com.teach.service;
 
 import com.teach.dto.req.LoginReqDTO;
 import com.teach.dto.req.RegisterReqDTO;
+import com.teach.dto.res.LoginResDTO;
+import com.teach.exception.UsernameAlreadyExistsException;
 import com.teach.model.User;
 import com.teach.repository.UserRepository;
-import org.springframework.security.crypto.password.PasswordEncoder;
-import org.springframework.stereotype.Service;
-import com.teach.dto.res.LoginResDTO;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.stereotype.Service;
 
 @Service
 public class AuthService {
@@ -18,7 +19,12 @@ public class AuthService {
     private final AuthenticationManager authenticationManager;
     private final TokenService tokenService;
 
-    public AuthService(UserRepository userRepository, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager, TokenService tokenService) {
+    public AuthService(
+            UserRepository userRepository,
+            PasswordEncoder passwordEncoder,
+            AuthenticationManager authenticationManager,
+            TokenService tokenService
+    ) {
         this.userRepository = userRepository;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
@@ -27,7 +33,7 @@ public class AuthService {
 
     public void register(RegisterReqDTO data) {
         if (userRepository.findByUsername(data.username()).isPresent()) {
-            throw new IllegalArgumentException("Username already exists");
+            throw new UsernameAlreadyExistsException();
         }
 
         String encryptedPassword = passwordEncoder.encode(data.password());

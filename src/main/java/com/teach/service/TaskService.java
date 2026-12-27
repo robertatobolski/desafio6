@@ -4,6 +4,7 @@ import com.teach.domain.TaskStatus;
 import com.teach.dto.req.TaskPatchReqDTO;
 import com.teach.dto.req.TaskReqDTO;
 import com.teach.dto.res.TaskResDTO;
+import com.teach.exception.TaskNotFoundException;
 import com.teach.model.Task;
 import com.teach.model.User;
 import com.teach.repository.TaskRepository;
@@ -61,10 +62,10 @@ public class TaskService {
         User user = (User) authentication.getPrincipal();
 
         Task task = taskRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Task not found"));
+                .orElseThrow(TaskNotFoundException::new);
 
         if (!task.getUser().getId().equals(user.getId())) {
-            throw new IllegalArgumentException("Task not found");
+            throw new TaskNotFoundException();
         }
 
         if (data.title() != null) {
@@ -87,10 +88,10 @@ public class TaskService {
         User user = (User) authentication.getPrincipal();
 
         Task task = taskRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Task not found"));
+                .orElseThrow(TaskNotFoundException::new);
 
         if (!task.getUser().getId().equals(user.getId())) {
-            throw new IllegalArgumentException("Task not found");
+            throw new TaskNotFoundException();
         }
 
         return convertToDTO(task);
@@ -101,10 +102,10 @@ public class TaskService {
         User user = (User) authentication.getPrincipal();
 
         Task task = taskRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Task not found"));
+                .orElseThrow(TaskNotFoundException::new);
 
         if (!task.getUser().getId().equals(user.getId())) {
-            throw new IllegalArgumentException("Task not found");
+            throw new TaskNotFoundException();
         }
 
         taskRepository.delete(task);
