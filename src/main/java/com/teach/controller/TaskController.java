@@ -5,6 +5,7 @@ import com.teach.dto.req.TaskPatchReqDTO;
 import com.teach.dto.req.TaskReqDTO;
 import com.teach.dto.res.TaskResDTO;
 import com.teach.service.TaskService;
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -22,7 +23,7 @@ public class TaskController {
     }
 
     @PostMapping
-    public ResponseEntity<String> create(@RequestBody TaskReqDTO data) {
+    public ResponseEntity<String> create(@Valid @RequestBody TaskReqDTO data) {
         taskService.create(data);
 
         return ResponseEntity
