@@ -1,0 +1,202 @@
+# API de Gerenciamento de Tarefas
+
+Projeto desenvolvido como desafio do Módulo 6, utilizando Spring Boot. A API permite cadastrar usuários, realizar autenticação e gerenciar tarefas, garantindo que cada usuário tenha acesso apenas às suas próprias tarefas.
+
+## Sobre o projeto
+
+Optei por desenvolver o código inteiro em inglês para manter um padrão, já que é bastante comum na área de desenvolvimento. O README, por outro lado, está em português para facilitar a compreensão da documentação.
+
+## Tecnologias utilizadas
+
+- Java 17
+- Spring Boot
+- Spring Data JPA
+- Spring Security
+- JWT (JSON Web Token)
+- PostgreSQL
+- Maven
+- Swagger / OpenAPI
+- Jakarta Validation
+
+## Dependências utilizadas
+
+As seguintes dependências foram selecionadas no Spring Initializr:
+
+- **Spring Web:** permite criar os endpoints da API e lidar com as requisições HTTP.
+- **Spring Data JPA:** facilita a comunicação com o banco de dados e as operações de persistência.
+- **Spring Security:** responsável pela autenticação e pela proteção das rotas da API.
+- **PostgreSQL Driver:** permite a conexão entre a aplicação e o banco de dados PostgreSQL.
+- **Validation:** permite validar os dados recebidos nas requisições, como campos obrigatórios.
+
+Além dessas, foi utilizada a dependência **Springdoc OpenAPI** para gerar a documentação da API e disponibilizá-la pelo Swagger UI.
+
+## Ferramentas utilizadas
+
+- **Spring Initializr:** utilizado para criar o projeto e selecionar as dependências.
+- **IntelliJ IDEA:** ambiente utilizado para desenvolver e executar a aplicação.
+- **Postman:** utilizado para testar as requisições durante o desenvolvimento.
+- **Swagger UI:** utilizado para visualizar a documentação e testar os endpoints.
+
+## Funcionalidades
+
+- Cadastro de usuários.
+- Autenticação com JWT.
+- Criação, listagem, consulta, atualização e exclusão de tarefas.
+- Filtragem de tarefas por status.
+- Acesso individual às tarefas de cada usuário.
+- Validação dos dados recebidos.
+- Tratamento de erros e exceções.
+
+## Estrutura do projeto
+
+- **config:** configurações da aplicação.
+  - `security`: configurações relacionadas à autenticação e segurança.
+  - `OpenAPIConfig`: configura a documentação com Swagger/OpenAPI e a autenticação Bearer JWT, permitindo utilizar o botão Authorize para testar as rotas protegidas.
+- **controller:** recebe as requisições e disponibiliza os endpoints.
+- **domain:** contém o enum `TaskStatus`.
+- **dto:** objetos utilizados para receber e retornar dados.
+- **exception:** exceções personalizadas e tratamento global de erros.
+- **model:** entidades `User` e `Task`.
+- **repository:** responsável pelo acesso ao banco de dados.
+- **service:** concentra as regras de negócio da aplicação.
+
+## Banco de dados
+
+A aplicação utiliza PostgreSQL para armazenar os dados.
+
+- Nome do banco: `desafio6`.
+- O banco foi criado manualmente no PostgreSQL.
+- As configurações de conexão e a chave secreta do JWT ficam no arquivo `application.yml`.
+
+## Autenticação
+
+A autenticação é realizada utilizando JWT.
+
+- As rotas de cadastro e login são públicas. As rotas de tarefas exigem autenticação.
+- Após o login, a API retorna um token JWT com validade de 24 horas.
+- As senhas são armazenadas utilizando BCrypt, que gera um hash para protegê-las.
+- O token deve ser enviado no cabeçalho `Authorization`, utilizando o formato `Bearer`.
+- Cada tarefa fica associada ao usuário que a criou, impedindo o acesso às tarefas de outras pessoas.
+
+## Gerenciamento de tarefas
+
+Cada tarefa possui os seguintes campos:
+
+- `id`: identificador da tarefa.
+- `title`: título.
+- `description`: descrição.
+- `status`: situação atual da tarefa.
+
+Os status disponíveis são:
+
+- `PENDING`: pendente.
+- `IN_PROGRESS`: em andamento.
+- `COMPLETED`: concluída.
+
+É possível atualizar o status de uma tarefa e filtrar a listagem de acordo com essa informação.
+
+## Endpoints e exemplos de uso
+
+A aplicação utiliza como endereço base:
+
+`http://localhost:8080`
+
+**Autenticação**
+
+- `POST /auth/register`: cadastra um novo usuário.
+
+  Exemplo de corpo da requisição:
+
+  ```json
+  {
+    "username": "usuario",
+    "password": "123456"
+  }
+  ```
+
+- `POST /auth/login`: realiza o login e retorna o token JWT.
+
+  Exemplo de corpo da requisição:
+
+  ```json
+  {
+    "username": "usuario",
+    "password": "123456"
+  }
+  ```
+
+**Tarefas**
+
+As rotas abaixo exigem um token JWT no cabeçalho da requisição:
+
+`Authorization: Bearer <seu_token>`
+
+- `POST /tasks`: cria uma nova tarefa.
+
+  ```json
+  {
+    "title": "Estudar Java",
+    "description": "Revisar conceitos de Spring Boot"
+  }
+  ```
+
+- `GET /tasks`: lista todas as tarefas do usuário autenticado.
+
+- `GET /tasks?status=PENDING`: lista apenas as tarefas com status pendente.
+
+- `GET /tasks/1`: busca uma tarefa pelo seu ID.
+
+- `PATCH /tasks/1`: atualiza informações de uma tarefa. É possível enviar apenas os campos que deseja alterar.
+
+  ```json
+  {
+    "status": "IN_PROGRESS"
+  }
+  ```
+
+- `DELETE /tasks/1`: exclui uma tarefa pelo seu ID.
+
+## Tratamento de erros
+
+A aplicação possui um tratamento global de exceções por meio da classe `GlobalExceptionHandler`.
+
+Alguns dos principais códigos de resposta são:
+
+- **400 – Bad Request:** dados inválidos ou campos obrigatórios não preenchidos.
+- **401 – Unauthorized:** autenticação necessária ou credenciais inválidas.
+- **403 – Forbidden:** acesso negado.
+- **404 – Not Found:** tarefa não encontrada ou que não pertence ao usuário.
+- **409 – Conflict:** nome de usuário já cadastrado.
+- **500 – Internal Server Error:** erro interno da aplicação.
+
+## Documentação com Swagger
+
+A documentação dos endpoints pode ser acessada pelo Swagger UI:
+
+`http://localhost:8080/swagger-ui/index.html`
+
+Para testar as rotas protegidas:
+
+1. Acesse o endpoint de login e informe suas credenciais.
+2. Copie o token retornado pela API.
+3. Clique no botão **Authorize** no Swagger.
+4. Cole o token no campo indicado e confirme.
+5. Agora é possível testar as rotas que exigem autenticação.
+
+## Desenvolvimento do projeto
+
+Durante o desenvolvimento, utilizei os projetos práticos apresentados nas videoaulas do curso como referência para compreender e aplicar os conceitos estudados.
+
+Também utilizei ferramentas de inteligência artificial como apoio para esclarecer dúvidas, compreender erros e entender alguns conceitos e trechos de código. As implementações foram desenvolvidas e testadas ao longo do processo.
+
+## Como executar o projeto
+
+1. Crie o banco de dados `desafio6` no PostgreSQL.
+2. Configure os dados de conexão com o banco e a chave secreta do JWT no arquivo `application.yml`.
+3. Abra o projeto no IntelliJ IDEA.
+4. Execute a classe `Main.java`.
+5. Acesse a documentação pelo Swagger UI.
+
+## Autora
+
+Projeto desenvolvido por [Seu nome] como parte do desafio do Módulo 6.
