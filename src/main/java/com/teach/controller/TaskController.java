@@ -58,4 +58,10 @@ public class TaskController {
         TaskResDTO task = taskService.findById(id);
         return ResponseEntity.ok(task);
     }
+
+    @DeleteMapping("/{id}")
+    public ResponseEntity<String> delete(@PathVariable Long id) {
+        taskService.delete(id);
+        return ResponseEntity.ok("Task deleted successfully!");
+    }
 }

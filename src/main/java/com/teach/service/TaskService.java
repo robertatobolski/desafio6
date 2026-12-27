@@ -96,6 +96,20 @@ public class TaskService {
         return convertToDTO(task);
     }
 
+    public void delete(Long id) {
+        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
+        User user = (User) authentication.getPrincipal();
+
+        Task task = taskRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Task not found"));
+
+        if (!task.getUser().getId().equals(user.getId())) {
+            throw new IllegalArgumentException("Task not found");
+        }
+
+        taskRepository.delete(task);
+    }
+
     private TaskResDTO convertToDTO(Task task) {
         return new TaskResDTO(
                 task.getId(),
